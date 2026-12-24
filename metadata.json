@@ -1,0 +1,6 @@
+{
+  "name": "AurumDesk — XAUUSD AI Market Analysis",
+  "description": "Institutional XAUUSD gold market analysis platform featuring real-time candlestick charts, technical indicators, Smart Money Concepts, ICT analysis, Elliott Wave detection, AI-powered trade scenarios, risk management, backtesting, and trading journal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

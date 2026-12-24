@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">OSAMA</string>
+    <string name="title_activity_main">OSAMA</string>
+    <string name="package_name">com.osama.ict</string>
+    <string name="custom_url_scheme">com.osama.ict</string>
+</resources>

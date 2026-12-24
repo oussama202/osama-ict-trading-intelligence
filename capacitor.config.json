@@ -1,0 +1,33 @@
+{
+  "appId": "com.osama.ict",
+  "appName": "OSAMA",
+  "webDir": "dist",
+  "backgroundColor": "#06070A",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "backgroundColor": "#06070A",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#06070A",
+      "overlaysWebView": false
+    },
+    "SplashScreen": {
+      "launchShowDuration": 900,
+      "backgroundColor": "#06070A",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "LocalNotifications": {
+      "iconColor": "#D4A843",
+      "smallIcon": "ic_stat_osama"
+    }
+  }
+}

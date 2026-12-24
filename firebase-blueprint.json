@@ -1,0 +1,225 @@
+{
+  "entities": {
+    "JournalEntry": {
+      "title": "Trading Journal Entry",
+      "description": "A recorded XAUUSD or FX trade with entry, risk levels, outcome, and review notes.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase UID of the owning trader."
+        },
+        "symbol": {
+          "type": "string",
+          "enum": ["XAUUSD", "EURUSD", "GBPUSD", "NAS100", "BTCUSD"]
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["LONG", "SHORT"]
+        },
+        "timeframe": {
+          "type": "string",
+          "enum": ["M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1"]
+        },
+        "setupTag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "entryPrice": {
+          "type": "number"
+        },
+        "stopLoss": {
+          "type": "number"
+        },
+        "takeProfit": {
+          "type": "number"
+        },
+        "lotSize": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["OPEN", "WIN", "LOSS", "BREAKEVEN"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "symbol",
+        "direction",
+        "timeframe",
+        "setupTag",
+        "entryPrice",
+        "stopLoss",
+        "takeProfit",
+        "lotSize",
+        "status",
+        "notes",
+        "createdAt"
+      ]
+    },
+    "AiAnalysisRecord": {
+      "title": "Saved AI Market Analysis",
+      "description": "Archived institutional XAUUSD AI analysis report tied to a specific market snapshot.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "symbol": {
+          "type": "string",
+          "enum": ["XAUUSD", "EURUSD", "GBPUSD", "NAS100", "BTCUSD"]
+        },
+        "timeframe": {
+          "type": "string",
+          "enum": ["M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1"]
+        },
+        "currentPrice": {
+          "type": "number"
+        },
+        "overallBias": {
+          "type": "string",
+          "enum": ["Bullish", "Bearish", "Neutral"]
+        },
+        "confidenceLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "dataStatus": {
+          "type": "string",
+          "enum": ["live", "delayed", "simulated", "unavailable"]
+        },
+        "confluenceSummary": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "bullishScenario": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "bearishScenario": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "potentialEntryZone": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "stopLoss": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "riskRewardRatio": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "symbol",
+        "timeframe",
+        "currentPrice",
+        "overallBias",
+        "confidenceLabel",
+        "dataStatus",
+        "confluenceSummary",
+        "bullishScenario",
+        "bearishScenario",
+        "potentialEntryZone",
+        "stopLoss",
+        "riskRewardRatio",
+        "createdAt"
+      ]
+    },
+    "UserPreferences": {
+      "title": "Trader Settings & Broker Specs",
+      "description": "Persisted broker specifications, risk defaults, and dashboard widget toggles.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "accountBalance": {
+          "type": "number"
+        },
+        "accountCurrency": {
+          "type": "string",
+          "enum": ["USD", "EUR", "GBP", "CHF", "JPY"]
+        },
+        "defaultRiskPct": {
+          "type": "number"
+        },
+        "contractSize": {
+          "type": "number"
+        },
+        "leverage": {
+          "type": "number"
+        },
+        "defaultSpread": {
+          "type": "number"
+        },
+        "commissionPerLot": {
+          "type": "number"
+        },
+        "maxDailyLossPct": {
+          "type": "number"
+        },
+        "maxDrawdownPct": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "accountBalance",
+        "accountCurrency",
+        "defaultRiskPct",
+        "contractSize",
+        "leverage",
+        "defaultSpread",
+        "commissionPerLot",
+        "maxDailyLossPct",
+        "maxDrawdownPct",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/journal/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "Owner-isolated trading journal entries."
+    },
+    "/users/{userId}/aiAnalyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/AiAnalysisRecord" },
+      "description": "Owner-isolated saved AI market analyst briefs."
+    },
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Owner-isolated broker and risk settings."
+    }
+  }
+}

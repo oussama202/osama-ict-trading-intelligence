@@ -1,0 +1,150 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidSymbol(s) {
+      return s in ['XAUUSD', 'EURUSD', 'GBPUSD', 'NAS100', 'BTCUSD'];
+    }
+
+    function isValidTimeframe(tf) {
+      return tf in ['M1', 'M5', 'M15', 'M30', 'H1', 'H4', 'D1', 'W1'];
+    }
+
+    function isValidJournalEntry(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'symbol', 'direction', 'timeframe', 'setupTag',
+          'entryPrice', 'stopLoss', 'takeProfit', 'lotSize', 'status', 'notes', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'symbol', 'direction', 'timeframe', 'setupTag',
+          'entryPrice', 'stopLoss', 'takeProfit', 'exitPrice', 'lotSize',
+          'status', 'pnl', 'rMultiple', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId.size() <= 128
+        && isValidSymbol(data.symbol)
+        && data.direction in ['LONG', 'SHORT']
+        && isValidTimeframe(data.timeframe)
+        && data.setupTag is string && data.setupTag.size() >= 1 && data.setupTag.size() <= 80
+        && data.entryPrice is number && data.entryPrice > 0 && data.entryPrice < 10000000
+        && data.stopLoss is number && data.stopLoss > 0 && data.stopLoss < 10000000
+        && data.takeProfit is number && data.takeProfit > 0 && data.takeProfit < 10000000
+        && (!('exitPrice' in data) || data.exitPrice == null || (data.exitPrice is number && data.exitPrice > 0))
+        && data.lotSize is number && data.lotSize > 0 && data.lotSize <= 500
+        && data.status in ['OPEN', 'WIN', 'LOSS', 'BREAKEVEN']
+        && (!('pnl' in data) || data.pnl == null || (data.pnl is number && data.pnl > -10000000 && data.pnl < 10000000))
+        && (!('rMultiple' in data) || data.rMultiple == null || (data.rMultiple is number && data.rMultiple > -100 && data.rMultiple < 500))
+        && data.notes is string && data.notes.size() <= 2000
+        && data.createdAt is string && data.createdAt.size() <= 40
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidAiAnalysis(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'symbol', 'timeframe', 'currentPrice', 'overallBias',
+          'confidenceLabel', 'dataStatus', 'confluenceSummary', 'bullishScenario',
+          'bearishScenario', 'potentialEntryZone', 'stopLoss', 'riskRewardRatio', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'symbol', 'timeframe', 'currentPrice', 'overallBias',
+          'confidenceLabel', 'dataStatus', 'confluenceSummary', 'bullishScenario',
+          'bearishScenario', 'potentialEntryZone', 'stopLoss', 'riskRewardRatio',
+          'createdAt', 'takeProfitLevels', 'invalidationConditions', 'macroNewsImpact'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId.size() <= 128
+        && isValidSymbol(data.symbol)
+        && isValidTimeframe(data.timeframe)
+        && data.currentPrice is number && data.currentPrice > 0 && data.currentPrice < 10000000
+        && data.overallBias in ['Bullish', 'Bearish', 'Neutral']
+        && data.confidenceLabel is string && data.confidenceLabel.size() <= 80
+        && data.dataStatus in ['live', 'delayed', 'simulated', 'unavailable']
+        && data.confluenceSummary is string && data.confluenceSummary.size() <= 2000
+        && data.bullishScenario is string && data.bullishScenario.size() <= 1500
+        && data.bearishScenario is string && data.bearishScenario.size() <= 1500
+        && data.potentialEntryZone is string && data.potentialEntryZone.size() <= 240
+        && data.stopLoss is string && data.stopLoss.size() <= 240
+        && data.riskRewardRatio is string && data.riskRewardRatio.size() <= 80
+        && data.createdAt is string && data.createdAt.size() <= 40
+        && (!('takeProfitLevels' in data) || (data.takeProfitLevels is list && data.takeProfitLevels.size() <= 6 && (data.takeProfitLevels.size() == 0 || data.takeProfitLevels[0] is string)))
+        && (!('invalidationConditions' in data) || (data.invalidationConditions is list && data.invalidationConditions.size() <= 8 && (data.invalidationConditions.size() == 0 || data.invalidationConditions[0] is string)))
+        && (!('macroNewsImpact' in data) || (data.macroNewsImpact is string && data.macroNewsImpact.size() <= 1500));
+    }
+
+    function isValidPreferences(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'accountBalance', 'accountCurrency', 'defaultRiskPct',
+          'contractSize', 'leverage', 'defaultSpread', 'commissionPerLot',
+          'maxDailyLossPct', 'maxDrawdownPct', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'accountBalance', 'accountCurrency', 'defaultRiskPct',
+          'contractSize', 'leverage', 'defaultSpread', 'commissionPerLot',
+          'maxDailyLossPct', 'maxDrawdownPct', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId.size() <= 128
+        && data.accountBalance is number && data.accountBalance >= 0 && data.accountBalance <= 100000000
+        && data.accountCurrency in ['USD', 'EUR', 'GBP', 'CHF', 'JPY']
+        && data.defaultRiskPct is number && data.defaultRiskPct > 0 && data.defaultRiskPct <= 25
+        && data.contractSize is number && data.contractSize >= 1 && data.contractSize <= 10000
+        && data.leverage is number && data.leverage >= 1 && data.leverage <= 2000
+        && data.defaultSpread is number && data.defaultSpread >= 0 && data.defaultSpread <= 100
+        && data.commissionPerLot is number && data.commissionPerLot >= 0 && data.commissionPerLot <= 500
+        && data.maxDailyLossPct is number && data.maxDailyLossPct >= 0 && data.maxDailyLossPct <= 100
+        && data.maxDrawdownPct is number && data.maxDrawdownPct >= 0 && data.maxDrawdownPct <= 100
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    match /users/{userId}/journal/{entryId} {
+      allow get: if isValidId(userId) && isValidId(entryId) && isVerifiedOwner(userId) && existing().ownerId == userId;
+      allow list: if isValidId(userId) && isVerifiedOwner(userId) && resource.data.ownerId == userId;
+      allow create: if isValidId(userId) && isValidId(entryId) && isVerifiedOwner(userId) && isValidJournalEntry(incoming(), userId);
+      allow update: if isValidId(userId) && isValidId(entryId) && isVerifiedOwner(userId)
+        && isValidJournalEntry(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'setupTag', 'stopLoss', 'takeProfit', 'exitPrice', 'lotSize', 'status', 'pnl', 'rMultiple', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isValidId(entryId) && isVerifiedOwner(userId) && existing().ownerId == userId;
+    }
+
+    match /users/{userId}/aiAnalyses/{analysisId} {
+      allow get: if isValidId(userId) && isValidId(analysisId) && isVerifiedOwner(userId) && existing().ownerId == userId;
+      allow list: if isValidId(userId) && isVerifiedOwner(userId) && resource.data.ownerId == userId;
+      allow create: if isValidId(userId) && isValidId(analysisId) && isVerifiedOwner(userId) && isValidAiAnalysis(incoming(), userId);
+      allow delete: if isValidId(userId) && isValidId(analysisId) && isVerifiedOwner(userId) && existing().ownerId == userId;
+    }
+
+    match /users/{userId}/preferences/{prefId} {
+      allow get: if isValidId(userId) && prefId == 'settings' && isVerifiedOwner(userId);
+      allow create, update: if isValidId(userId) && prefId == 'settings' && isVerifiedOwner(userId)
+        && isValidPreferences(incoming(), userId);
+    }
+  }
+}
